@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Booking Form</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #007bff, #00b894);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      padding: 16px;
+    }
+
+    .booking-container {
+      background: #fff;
+      border-radius: 15px;
+      padding: 30px;
+      width: 420px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 { text-align: center; color: #333; margin-bottom: 20px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; color: #444; }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.3s;
+    }
+
+    input:focus, select:focus {
+      border-color: #007bff;
+      outline: none;
+      box-shadow: 0 0 4px rgba(0, 123, 255, 0.4);
+    }
+
+    .offer-section {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      width: 100%;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover { background: #0056b3; }
+    button:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .total-box {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 10px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .success {
+      color: #1f7a1f;
+      text-align: center;
+      margin-top: 10px;
+      font-weight: 600;
+      white-space: pre-line;
+    }
+
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <div class="booking-container">
+    <h2>Hotel Booking Form</h2>
+
+    <label>Hotel Name</label>
+    <input type="text" id="hotelName" readonly>
+
+    <label>From Date</label>
+    <input type="date" id="fromDate" required>
+
+    <label>To Date</label>
+    <input type="date" id="toDate" required>
+
+    <label>Number of Days</label>
+    <input type="number" id="numDays" readonly>
+
+    <label>Food Package</label>
+    <select id="food">
+      <option value="0">No Food</option>
+      <option value="500">Breakfast (Rs 500/day)</option>
+      <option value="1200">Full Board (Rs 1200/day)</option>
+    </select>
+
+    <label>Accommodation Type</label>
+    <select id="accommodation">
+      <option value="2000">Standard - Rs 2000/night</option>
+      <option value="3500">Deluxe - Rs 3500/night</option>
+      <option value="5000">Suite - Rs 5000/night</option>
+    </select>
+
+    <label>Offer Code</label>
+    <div class="offer-section">
+      <input type="text" id="offerCode" placeholder="Enter Offer Code">
+      <button type="button" id="applyOfferBtn">Apply</button>
+    </div>
+
+    <div class="total-box" id="totalBox">Total: Rs 0</div>
+
+    <button type="button" id="confirmBtn">Confirm Booking</button>
+    <div id="paymentSuccess" class="success" style="display:none;"></div>
+  </div>
+
+  <script>
+    const API_BASE = (() => {
+      if (window.location.protocol === "file:") return "http://localhost:3000";
+      const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+      if (isLocal && window.location.port !== "3000") return "http://localhost:3000";
+      return window.location.origin;
+    })();
+    let offerDiscount = 0;
+
+    function getHotelNameFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      const hotel = params.get("hotel");
+      const resolvedHotel = hotel ? decodeURIComponent(hotel.replace(/\+/g, " ")) : "";
+      document.getElementById("hotelName").value = resolvedHotel || "Not Provided";
+      if (!resolvedHotel) {
+        const paymentSuccess = document.getElementById("paymentSuccess");
+        const confirmBtn = document.getElementById("confirmBtn");
+        paymentSuccess.style.display = "block";
+        paymentSuccess.classList.add("error");
+        paymentSuccess.textContent = "Invalid booking details. Please select a hotel from the Hotels page.";
+        confirmBtn.disabled = true;
+      }
+    }
+
+    function calculateDays() {
+      const fromValue = document.getElementById("fromDate").value;
+      const toValue = document.getElementById("toDate").value;
+      const from = new Date(fromValue);
+      const to = new Date(toValue);
+
+      if (fromValue && toValue && to > from) {
+        const diff = (to - from) / (1000 * 60 * 60 * 24);
+        document.getElementById("numDays").value = diff;
+        return diff;
+      }
+
+      document.getElementById("numDays").value = 0;
+      return 0;
+    }
+
+    function calculateTotal() {
+      const days = calculateDays();
+      const food = parseInt(document.getElementById("food").value, 10) || 0;
+      const room = parseInt(document.getElementById("accommodation").value, 10) || 0;
+
+      if (days <= 0) {
+        document.getElementById("totalBox").innerText = "Total: Rs 0";
+        return 0;
+      }
+
+      let total = days * (room + food);
+      if (offerDiscount > 0) {
+        total -= total * (offerDiscount / 100);
+      }
+
+      document.getElementById("totalBox").innerText = `Total: Rs ${total.toFixed(2)}`;
+      return total;
+    }
+
+    function applyOffer() {
+      const code = document.getElementById("offerCode").value.trim().toUpperCase();
+      if (code === "TN25") offerDiscount = 25;
+      else if (code === "SUMMER20") offerDiscount = 20;
+      else offerDiscount = 0;
+
+      alert(offerDiscount > 0 ? `${offerDiscount}% OFF Applied Successfully!` : "Invalid Offer Code");
+      calculateTotal();
+    }
+
+    async function confirmBooking() {
+      const hotel = document.getElementById("hotelName").value;
+      const total = calculateTotal();
+      const days = calculateDays();
+      const fromDate = document.getElementById("fromDate").value;
+      const toDate = document.getElementById("toDate").value;
+      const paymentSuccess = document.getElementById("paymentSuccess");
+      const confirmBtn = document.getElementById("confirmBtn");
+
+      paymentSuccess.classList.remove("error");
+
+      if (days <= 0) {
+        alert("Please select valid From and To dates.");
+        return;
+      }
+
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "Processing Payment...";
+
+      try {
+        const payload = {
+          hotelName: hotel,
+          fromDate,
+          toDate,
+          numDays: days,
+          foodPackage: document.getElementById("food").selectedOptions[0].text,
+          accommodationType: document.getElementById("accommodation").selectedOptions[0].text,
+          offerCode: document.getElementById("offerCode").value.trim(),
+          totalAmount: total
+        };
+
+        const res = await fetch(`${API_BASE}/api/bookings/hotel`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const raw = await res.text();
+        let data = {};
+        try {
+          data = raw ? JSON.parse(raw) : {};
+        } catch (_err) {
+          throw new Error(`Server returned non-JSON response (HTTP ${res.status}). Start app with: npm start`);
+        }
+        if (!res.ok) throw new Error(data.error || `Failed to confirm hotel booking (HTTP ${res.status}).`);
+        if (!data.booking || !data.booking.bookingId) {
+          throw new Error("Booking succeeded but server response is incomplete.");
+        }
+
+        paymentSuccess.style.display = "block";
+        paymentSuccess.textContent = `Payment successful! Hotel booked.\nBooking ID: ${data.booking.bookingId}\nTotal: Rs ${total.toFixed(2)}`;
+      } catch (err) {
+        paymentSuccess.style.display = "block";
+        paymentSuccess.classList.add("error");
+        paymentSuccess.textContent = `Booking failed: ${err.message}`;
+      } finally {
+        confirmBtn.textContent = "Confirm Booking";
+        confirmBtn.disabled = false;
+      }
+    }
+
+    getHotelNameFromURL();
+    calculateTotal();
+
+    document.querySelectorAll("#fromDate, #toDate, #food, #accommodation").forEach(input => {
+      input.addEventListener("input", calculateTotal);
+    });
+
+    document.getElementById("applyOfferBtn").addEventListener("click", applyOffer);
+    document.getElementById("confirmBtn").addEventListener("click", confirmBooking);
+  </script>
+</body>
+</html>

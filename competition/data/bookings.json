@@ -1,0 +1,84 @@
+{
+  "hotel": [
+    {
+      "bookingId": "HOTEL-1772720923895-780",
+      "type": "hotel",
+      "createdAt": "2026-03-05T14:28:43.896Z",
+      "hotelName": "Ooty Mountain Retreat",
+      "fromDate": "2026-03-06",
+      "toDate": "2026-03-12",
+      "numDays": 6,
+      "foodPackage": "Breakfast (Rs 500/day)",
+      "accommodationType": "Standard - Rs 2000/night",
+      "offerCode": "2341",
+      "totalAmount": 15000,
+      "status": "confirmed"
+    },
+    {
+      "bookingId": "HOTEL-1772721636363-66",
+      "type": "hotel",
+      "createdAt": "2026-03-05T14:40:36.364Z",
+      "hotelName": "Ooty Mountain Retreat",
+      "fromDate": "2026-03-06",
+      "toDate": "2026-03-07",
+      "numDays": 1,
+      "foodPackage": "Breakfast (Rs 500/day)",
+      "accommodationType": "Standard - Rs 2000/night",
+      "offerCode": "2314",
+      "totalAmount": 2500,
+      "status": "confirmed"
+    }
+  ],
+  "bike": [
+    {
+      "bookingId": "BIKE-1772720609740-848",
+      "type": "bike",
+      "createdAt": "2026-03-05T14:23:29.740Z",
+      "bikeName": "Honda Activa 6G",
+      "pickupLocation": "Madurai",
+      "agency": "Madurai Bike Rentals - Simmakkal",
+      "numberOfDays": 1,
+      "pricePerDay": 480,
+      "totalAmount": 480,
+      "status": "confirmed"
+    }
+  ],
+  "car": [
+    {
+      "bookingId": "CAR-1772720470102-109",
+      "type": "car",
+      "createdAt": "2026-03-05T14:21:10.102Z",
+      "carName": "Hyundai i20",
+      "pickupLocation": "Madurai",
+      "agency": "Royal Brothers - KK Nagar",
+      "nearbyPickupPoint": "Madurai Airport",
+      "startDate": "2026-03-07",
+      "endDate": "2026-03-09",
+      "numberOfDays": 2,
+      "customerName": "SUBHADRA V",
+      "customerPhone": "0739760516",
+      "pricePerDay": 1800,
+      "totalAmount": 3600,
+      "aadhaarFile": "1772720470086-aadhar.jpg",
+      "status": "confirmed"
+    },
+    {
+      "bookingId": "CAR-1772721687376-285",
+      "type": "car",
+      "createdAt": "2026-03-05T14:41:27.376Z",
+      "carName": "Hyundai i20",
+      "pickupLocation": "Chennai",
+      "agency": "Royal Brothers - T Nagar",
+      "nearbyPickupPoint": "Chennai Central Railway Station",
+      "startDate": "2026-03-06",
+      "endDate": "2026-03-12",
+      "numberOfDays": 6,
+      "customerName": "SUBHADRA V",
+      "customerPhone": "0739760516",
+      "pricePerDay": 1800,
+      "totalAmount": 10800,
+      "aadhaarFile": "1772721687353-aadhar.jpg",
+      "status": "confirmed"
+    }
+  ]
+}

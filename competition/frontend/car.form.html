@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Booking Form</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #e0f7fa, #f0f4ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+    .form-container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      width: 430px;
+    }
+    h2 { text-align: center; color: #004aad; margin-bottom: 20px; }
+    label { display: block; margin-top: 10px; font-weight: 500; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 0.95rem;
+    }
+    input[readonly] { background: #f5f5f5; }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #004aad;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      margin-top: 20px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+    button:hover:not(:disabled) { background: #003580; }
+    button:disabled { opacity: 0.7; cursor: not-allowed; }
+    .total { color: #d32f2f; font-weight: bold; text-align: right; margin-top: 10px; }
+    .payment-success {
+      display: none;
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      background: #e8f5e9;
+      color: #2e7d32;
+      font-weight: bold;
+      text-align: center;
+      border: 1px solid #81c784;
+      white-space: pre-line;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    .error {
+      background: #fdecea;
+      color: #b00020;
+      border-color: #f4a6a6;
+    }
+    .note { font-size: 0.85rem; color: #666; margin-top: 5px; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Car Booking Form</h2>
+    <form id="bookingForm" onsubmit="return false;">
+      <label>Car Name:</label>
+      <input type="text" id="carName" readonly />
+
+      <label>Price per Day (Rs):</label>
+      <input type="number" id="price" readonly />
+
+      <label>Pickup Location:</label>
+      <select id="location" required>
+        <option value="">Select City</option>
+        <option value="Chennai">Chennai</option>
+        <option value="Coimbatore">Coimbatore</option>
+        <option value="Madurai">Madurai</option>
+        <option value="Trichy">Trichy</option>
+        <option value="Salem">Salem</option>
+        <option value="Erode">Erode</option>
+        <option value="Tirunelveli">Tirunelveli</option>
+        <option value="Vellore">Vellore</option>
+        <option value="Thanjavur">Thanjavur</option>
+        <option value="Tuticorin">Tuticorin</option>
+      </select>
+
+      <label>Select Rental Agency:</label>
+      <select id="agency" required>
+        <option value="">Select Agency</option>
+      </select>
+
+      <label>Nearby Pickup Point:</label>
+      <select id="nearby" required>
+        <option value="">Select Nearby Pickup Point</option>
+      </select>
+
+      <label>Start Date:</label>
+      <input type="date" id="startDate" required />
+
+      <label>End Date:</label>
+      <input type="date" id="endDate" required />
+
+      <label>Number of Days:</label>
+      <input type="number" id="days" min="1" value="1" required />
+
+      <label>Your Name:</label>
+      <input type="text" id="name" required />
+
+      <label>Contact Number:</label>
+      <input type="tel" id="phone" required pattern="[0-9]{10}" maxlength="10" />
+
+      <label>Upload Aadhaar Card:</label>
+      <input type="file" id="aadhaar" accept=".jpg,.jpeg,.png,.pdf" required />
+      <div class="note">Accepted formats: JPG, PNG, PDF (Max size: 2MB)</div>
+
+      <div class="total" id="totalDisplay">Total: Rs 0</div>
+
+      <button type="button" id="confirmBtn">Confirm Booking</button>
+    </form>
+
+    <div class="payment-success" id="paymentSuccess"></div>
+  </div>
+
+  <script>
+    const API_BASE = (() => {
+      if (window.location.protocol === "file:") return "http://localhost:3000";
+      const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+      if (isLocal && window.location.port !== "3000") return "http://localhost:3000";
+      return window.location.origin;
+    })();
+    const params = new URLSearchParams(window.location.search);
+    const carNameInput = document.getElementById("carName");
+    const priceInput = document.getElementById("price");
+    const locationSelect = document.getElementById("location");
+    const agencySelect = document.getElementById("agency");
+    const nearbySelect = document.getElementById("nearby");
+    const daysInput = document.getElementById("days");
+    const totalDisplay = document.getElementById("totalDisplay");
+    const confirmBtn = document.getElementById("confirmBtn");
+    const paymentSuccess = document.getElementById("paymentSuccess");
+    const startDateInput = document.getElementById("startDate");
+    const endDateInput = document.getElementById("endDate");
+    const aadhaarInput = document.getElementById("aadhaar");
+
+    carNameInput.value = params.get("car") || "";
+    priceInput.value = params.get("price") || "";
+    const price = Number(params.get("price")) || 0;
+    if (!params.get("car") || !params.get("price") || price <= 0) {
+      paymentSuccess.style.display = "block";
+      paymentSuccess.classList.add("error");
+      paymentSuccess.textContent = "Invalid booking details. Please select a car from the Car Rentals page.";
+      confirmBtn.disabled = true;
+    }
+
+    const rentalAgencies = {
+      Chennai: ["Royal Brothers - T Nagar","Vogo Rentals - Velachery","Bounce - Guindy","Onn Bikes - Anna Nagar","ZoomCar - Adyar"],
+      Coimbatore: ["ZoomCar - Gandhipuram","Royal Rentals - Peelamedu","Drivezy - RS Puram","Onn Bikes - Ukkadam","Bounce - Saibaba Colony"],
+      Madurai: ["GoRent - Mattuthavani","Royal Brothers - KK Nagar","ZoomCar - K Pudur","Drivezy - Simmakkal","Onn Bikes - Tirupparankundram"],
+      Trichy: ["ZoomCar - Thillai Nagar","Royal Brothers - Cantonment","GoRent - Srirangam","Onn Bikes - Woraiyur","Bounce - Ariyamangalam"],
+      Salem: ["Royal Rentals - Fairlands","ZoomCar - Hasthampatti","DriveOn - Ammapet","Bounce - Suramangalam","Onn Bikes - Gugai"],
+      Erode: ["Drivezy - Surampatti","GoRent - Perundurai","Royal Brothers - Thindal","ZoomCar - Veerappanchatram","Bounce - Bhavani"],
+      Tirunelveli: ["ZoomCar - Palayamkottai","Royal Rentals - Vannarpettai","Bounce - Pettai","Onn Bikes - Melapalayam","Drivezy - Junction"],
+      Vellore: ["Royal Brothers - Katpadi","ZoomCar - Gandhi Nagar","GoRent - Bagayam","Onn Bikes - Sathuvachari","Bounce - Thorapadi"],
+      Thanjavur: ["Drivezy - Papanasam Road","ZoomCar - Medical College","Royal Rentals - Kumbakonam","Onn Bikes - Vallam","GoRent - Keelavasal"],
+      Tuticorin: ["Royal Brothers - Millerpuram","ZoomCar - Bryant Nagar","GoRent - Harbour","Drivezy - SIPCOT","Bounce - Pearl City Center"]
+    };
+
+    const nearbyPoints = {
+      Chennai: ["Chennai Central Railway Station", "Chennai Airport", "Marina Beach", "Anna Salai", "T Nagar"],
+      Coimbatore: ["Coimbatore Airport", "Coimbatore Railway Station", "Gandhipuram Bus Stand", "RS Puram"],
+      Madurai: ["Madurai Airport", "Madurai Railway Station", "Meenakshi Temple", "Mattuthavani Bus Stand"],
+      Trichy: ["Tiruchirappalli Airport", "Srirangam Temple", "Central Bus Stand", "Rock Fort Temple"],
+      Salem: ["Salem Railway Station", "Main Bus Stand", "Yercaud Entrance", "Fairlands"],
+      Erode: ["Erode Bus Stand", "Perundurai", "Bhavani", "Erode Railway Station"],
+      Tirunelveli: ["Tirunelveli Bus Stand", "Railway Station", "Nellaiappar Temple", "Palayamkottai"],
+      Vellore: ["Vellore Fort", "Katpadi Railway Station", "VIT Area", "Sathuvachari"],
+      Thanjavur: ["Bus Stand", "Brihadeeswarar Temple", "Royal Palace", "Medical College"],
+      Tuticorin: ["Bus Stand", "Port", "Airport", "Beach Road"]
+    };
+
+    function updateTotal() {
+      const days = parseInt(daysInput.value, 10) || 1;
+      totalDisplay.textContent = `Total: Rs ${price * days}`;
+    }
+
+    locationSelect.addEventListener("change", () => {
+      const city = locationSelect.value;
+
+      agencySelect.innerHTML = '<option value="">Select Agency</option>';
+      (rentalAgencies[city] || []).forEach(agency => {
+        const opt = document.createElement("option");
+        opt.value = agency;
+        opt.textContent = agency;
+        agencySelect.appendChild(opt);
+      });
+
+      nearbySelect.innerHTML = '<option value="">Select Nearby Pickup Point</option>';
+      (nearbyPoints[city] || []).forEach(point => {
+        const opt = document.createElement("option");
+        opt.value = point;
+        opt.textContent = point;
+        nearbySelect.appendChild(opt);
+      });
+    });
+
+    [startDateInput, endDateInput, daysInput].forEach(el => {
+      el.addEventListener("input", () => {
+        const start = new Date(startDateInput.value);
+        const end = new Date(endDateInput.value);
+        const diff = (end - start) / (1000 * 60 * 60 * 24);
+        if (Number.isFinite(diff) && diff > 0) {
+          daysInput.value = diff;
+        }
+        updateTotal();
+      });
+    });
+
+    confirmBtn.addEventListener("click", async () => {
+      const city = locationSelect.value;
+      const agency = agencySelect.value;
+      const nearby = nearbySelect.value;
+      const days = parseInt(daysInput.value, 10);
+      const aadhaarFile = aadhaarInput.files[0];
+
+      paymentSuccess.classList.remove("error");
+
+      if (!city) return alert("Please select a Pickup Location.");
+      if (!agency) return alert("Please select a Rental Agency.");
+      if (!nearby) return alert("Please select a Nearby Pickup Point.");
+      if (!days || days < 1) return alert("Please enter valid number of days.");
+      if (!aadhaarFile) return alert("Please upload Aadhaar card.");
+
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "Processing Payment...";
+
+      try {
+        const formData = new FormData();
+        formData.append("carName", carNameInput.value);
+        formData.append("pricePerDay", String(price));
+        formData.append("pickupLocation", city);
+        formData.append("agency", agency);
+        formData.append("nearbyPickupPoint", nearby);
+        formData.append("startDate", startDateInput.value);
+        formData.append("endDate", endDateInput.value);
+        formData.append("numberOfDays", String(days));
+        formData.append("customerName", document.getElementById("name").value.trim());
+        formData.append("customerPhone", document.getElementById("phone").value.trim());
+        formData.append("totalAmount", String(price * days));
+        formData.append("aadhaar", aadhaarFile);
+
+        const res = await fetch(`${API_BASE}/api/bookings/car`, {
+          method: "POST",
+          body: formData
+        });
+
+        const raw = await res.text();
+        let data = {};
+        try {
+          data = raw ? JSON.parse(raw) : {};
+        } catch (_err) {
+          throw new Error(`Server returned non-JSON response (HTTP ${res.status}). Start app with: npm start`);
+        }
+        if (!res.ok) throw new Error(data.error || `Failed to confirm car booking (HTTP ${res.status}).`);
+        if (!data.booking || !data.booking.bookingId) {
+          throw new Error("Booking succeeded but server response is incomplete.");
+        }
+
+        paymentSuccess.style.display = "block";
+        paymentSuccess.textContent = `Payment successful! Car booked at ${agency}, ${city}.\nBooking ID: ${data.booking.bookingId}`;
+      } catch (err) {
+        paymentSuccess.style.display = "block";
+        paymentSuccess.classList.add("error");
+        paymentSuccess.textContent = `Booking failed: ${err.message}`;
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = "Confirm Booking";
+      }
+    });
+
+    updateTotal();
+  </script>
+</body>
+</html>

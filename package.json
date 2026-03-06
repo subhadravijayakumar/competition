@@ -1,0 +1,7 @@
+{
+  "name": "competition-root",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node competition/server.js"
+  }
+}

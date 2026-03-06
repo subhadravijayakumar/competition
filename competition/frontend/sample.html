@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Booking Form</title>
+
+<style>
+
+body{
+font-family:"Poppins",sans-serif;
+background:linear-gradient(135deg,#007bff,#00b894);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+margin:0;
+padding:16px;
+}
+
+.booking-container{
+background:#fff;
+border-radius:15px;
+padding:30px;
+width:420px;
+box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+
+h2{text-align:center;margin-bottom:20px}
+
+label{
+display:block;
+font-weight:600;
+margin-bottom:5px;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-bottom:15px;
+border:1px solid #ccc;
+border-radius:8px;
+}
+
+.offer-section{
+display:flex;
+gap:10px;
+}
+
+button{
+width:100%;
+background:#007bff;
+color:white;
+border:none;
+padding:12px;
+border-radius:8px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0056b3;
+}
+
+.total-box{
+background:#f5f5f5;
+padding:15px;
+border-radius:10px;
+text-align:center;
+font-weight:600;
+margin-bottom:10px;
+}
+
+.toast{
+position:fixed;
+top:20px;
+right:-320px;
+background:#28a745;
+color:white;
+padding:15px 20px;
+border-radius:8px;
+font-weight:600;
+box-shadow:0 8px 20px rgba(0,0,0,0.2);
+transition:right .5s ease;
+z-index:999;
+}
+
+.toast.show{
+right:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="booking-container">
+
+<h2>Hotel Booking Form</h2>
+
+<label>Hotel Name</label>
+<input type="text" id="hotelName" readonly>
+
+<label>From Date</label>
+<input type="date" id="fromDate" required>
+
+<label>To Date</label>
+<input type="date" id="toDate" required>
+
+<label>Number of Days</label>
+<input type="number" id="numDays" readonly>
+
+<label>Food Package</label>
+<select id="food">
+<option value="0">No Food</option>
+<option value="500">Breakfast (Rs 500/day)</option>
+<option value="1200">Full Board (Rs 1200/day)</option>
+</select>
+
+<label>Accommodation Type</label>
+<select id="accommodation">
+<option value="2000">Standard - Rs 2000/night</option>
+<option value="3500">Deluxe - Rs 3500/night</option>
+<option value="5000">Suite - Rs 5000/night</option>
+</select>
+
+<label>Offer Code</label>
+<div class="offer-section">
+<input type="text" id="offerCode" placeholder="Enter Offer Code">
+<button type="button" id="applyOfferBtn">Apply</button>
+</div>
+
+<div class="total-box" id="totalBox">Total: Rs 0</div>
+
+<button type="button" id="confirmBtn">Confirm Booking</button>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+
+const API_BASE=(()=>{if(window.location.protocol==="file:")return"http://localhost:3000";const isLocal=["localhost","127.0.0.1"].includes(window.location.hostname);if(isLocal&&window.location.port!=="3000")return"http://localhost:3000";return window.location.origin})()
+
+let offerDiscount=0
+
+function showToast(message,isError=false){
+
+const toast=document.getElementById("toast")
+
+toast.textContent=message
+toast.style.background=isError?"#dc3545":"#28a745"
+
+toast.classList.add("show")
+
+setTimeout(()=>{
+toast.classList.remove("show")
+},3000)
+
+}
+
+function getHotelNameFromURL(){
+
+const params=new URLSearchParams(window.location.search)
+const hotel=params.get("hotel")
+
+document.getElementById("hotelName").value=hotel?decodeURIComponent(hotel):"Namakkal Garden Hotel"
+
+}
+
+function validateDates(){
+
+const fromValue=document.getElementById("fromDate").value
+const toValue=document.getElementById("toDate").value
+
+const today=new Date()
+today.setHours(0,0,0,0)
+
+const from=new Date(fromValue)
+const to=new Date(toValue)
+
+if(from<today){
+showToast("Please select a future From Date",true)
+document.getElementById("fromDate").value=""
+return false
+}
+
+if(to<=from){
+showToast("To Date must be greater than From Date",true)
+document.getElementById("toDate").value=""
+return false
+}
+
+return true
+
+}
+
+function calculateDays(){
+
+if(!validateDates())return 0
+
+const from=new Date(document.getElementById("fromDate").value)
+const to=new Date(document.getElementById("toDate").value)
+
+if(from && to){
+
+const diff=(to-from)/(1000*60*60*24)
+
+document.getElementById("numDays").value=diff
+
+return diff
+
+}
+
+document.getElementById("numDays").value=0
+return 0
+
+}
+
+function calculateTotal(){
+
+const days=calculateDays()
+
+const food=parseInt(document.getElementById("food").value)||0
+const room=parseInt(document.getElementById("accommodation").value)||0
+
+if(days<=0){
+
+document.getElementById("totalBox").innerText="Total: Rs 0"
+return 0
+
+}
+
+let total=days*(food+room)
+
+if(offerDiscount>0)
+total-=total*(offerDiscount/100)
+
+document.getElementById("totalBox").innerText=`Total: Rs ${total.toFixed(2)}`
+
+return total
+
+}
+
+function applyOffer(){
+
+const code=document.getElementById("offerCode").value.trim().toUpperCase()
+
+if(code==="TN25")
+offerDiscount=25
+
+else if(code==="SUMMER20")
+offerDiscount=20
+
+else
+offerDiscount=0
+
+if(offerDiscount>0)
+showToast(`${offerDiscount}% Offer Applied`)
+else
+showToast("Invalid Offer Code",true)
+
+calculateTotal()
+
+}
+
+async function confirmBooking(){
+
+const hotel=document.getElementById("hotelName").value
+const total=calculateTotal()
+const days=calculateDays()
+
+if(days<=0){
+showToast("Please select valid booking dates",true)
+return
+}
+
+const payload={
+hotelName:hotel,
+fromDate:document.getElementById("fromDate").value,
+toDate:document.getElementById("toDate").value,
+numDays:days,
+foodPackage:document.getElementById("food").selectedOptions[0].text,
+accommodationType:document.getElementById("accommodation").selectedOptions[0].text,
+offerCode:document.getElementById("offerCode").value.trim(),
+totalAmount:total
+}
+
+try{
+
+const res=await fetch(`${API_BASE}/api/bookings/hotel`,{
+
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(payload)
+
+})
+
+if(!res.ok)
+throw new Error(`Failed to confirm booking (HTTP ${res.status})`)
+
+const data=await res.json()
+
+showToast(`Booking Successful! ID: ${data.booking.bookingId}`)
+
+}catch(err){
+
+showToast(`Booking Failed: ${err.message}`,true)
+
+}
+
+}
+
+getHotelNameFromURL()
+
+document.getElementById("fromDate").min=new Date().toISOString().split("T")[0]
+
+document.querySelectorAll("#fromDate,#toDate,#food,#accommodation").forEach(input=>{
+input.addEventListener("input",calculateTotal)
+})
+
+document.getElementById("applyOfferBtn").addEventListener("click",applyOffer)
+
+document.getElementById("confirmBtn").addEventListener("click",confirmBooking)
+
+</script>
+
+</body>
+</html>

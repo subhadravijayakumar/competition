@@ -1,0 +1,299 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Services | Tamil Nadu Guide</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0ea5e9;
+      --secondary: #f97316;
+      --shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top right, #dbeafe 0%, #fef3c7 40%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 30px;
+    }
+
+    .logo {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .logo span {
+      color: var(--secondary);
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #374151;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      transition: 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: #e0f2fe;
+      color: #0c4a6e;
+    }
+
+    .page {
+      width: min(1100px, 92%);
+      margin: 32px auto 48px;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #0ea5e9, #f97316);
+      color: #fff;
+      border-radius: 18px;
+      padding: 30px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      line-height: 1.6;
+      max-width: 780px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .service-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .service-card h3 {
+      font-size: 1.08rem;
+    }
+
+    .service-card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .service-card a {
+      text-decoration: none;
+      background: linear-gradient(45deg, #0284c7, #0369a1);
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      transition: transform 0.2s ease;
+    }
+
+    .service-card a:hover {
+      transform: translateY(-2px);
+    }
+
+    .shortest-path {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e5e7eb;
+    }
+
+    .shortest-path h2 {
+      margin-bottom: 10px;
+      font-size: 1.25rem;
+    }
+
+    .shortest-path p {
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .route-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+    }
+
+    .route-form input,
+    .route-form select {
+      width: 100%;
+      border: 1px solid #cfd8e3;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .route-form button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(45deg, #f97316, #ea580c);
+      color: #fff;
+    }
+
+    .route-result {
+      margin-top: 10px;
+      color: #334155;
+      font-size: 0.95rem;
+      min-height: 22px;
+    }
+
+    @media (max-width: 760px) {
+      .navbar {
+        padding: 12px 14px;
+      }
+
+      .route-form {
+        grid-template-columns: 1fr;
+      }
+
+      .page {
+        margin-top: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">Tamil Nadu <span>Services</span></div>
+    <ul class="nav-links">
+      <li><a href="home.html">Home</a></li>
+      <li><a href="destination.html">Destinations</a></li>
+      <li><a href="services.html" class="active">Services</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <section class="hero">
+      <h1>All Travel Services in One Place</h1>
+      <p>Use these services to plan faster: weather updates, shortest path directions, nearby hospital locations, hotel booking, and car or bike booking.</p>
+    </section>
+
+    <section class="services-grid">
+      <article class="service-card">
+        <h3>Weather</h3>
+        <p>Check hourly weather before you travel to any district or city in Tamil Nadu.</p>
+        <a href="weather.html">Open Weather</a>
+      </article>
+
+      <article class="service-card">
+        <h3>Nearby Hospital Location</h3>
+        <p>Search hospitals and clinics near your current tourist destination.</p>
+        <a href="index.html">Find Hospitals</a>
+      </article>
+
+      <article class="service-card">
+        <h3>Hotel Booking</h3>
+        <p>Browse available hotels and reserve accommodation for your trip.</p>
+        <a href="hotel.html">Book Hotel</a>
+      </article>
+
+      <article class="service-card">
+        <h3>Car Booking</h3>
+        <p>Choose from available car rentals and complete your booking.</p>
+        <a href="car.html">Book Car</a>
+      </article>
+
+      <article class="service-card">
+        <h3>Bike Booking</h3>
+        <p>Book two-wheelers for city rides and short-distance travel.</p>
+        <a href="bike.html">Book Bike</a>
+      </article>
+    </section>
+
+    <section class="shortest-path">
+      <h2>Shortest Path</h2>
+      <p>Enter source and destination to open the shortest route in Google Maps.</p>
+      <form class="route-form" id="routeForm">
+        <input id="from" type="text" placeholder="From (e.g., Chennai)" required />
+        <input id="to" type="text" placeholder="To (e.g., Madurai)" required />
+        <select id="mode" aria-label="Travel mode">
+          <option value="driving">Driving</option>
+          <option value="walking">Walking</option>
+          <option value="bicycling">Bicycling</option>
+          <option value="transit">Transit</option>
+        </select>
+        <button type="submit">Get Route</button>
+      </form>
+      <p class="route-result" id="routeResult"></p>
+    </section>
+  </main>
+
+  <script>
+    const routeForm = document.getElementById("routeForm");
+    const routeResult = document.getElementById("routeResult");
+
+    routeForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const from = document.getElementById("from").value.trim();
+      const to = document.getElementById("to").value.trim();
+      const mode = document.getElementById("mode").value;
+
+      if (!from || !to) {
+        routeResult.textContent = "Please enter both source and destination.";
+        return;
+      }
+
+      const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(from)}&destination=${encodeURIComponent(to)}&travelmode=${encodeURIComponent(mode)}`;
+      routeResult.textContent = `Opening shortest ${mode} route from ${from} to ${to}...`;
+      window.open(url, "_blank", "noopener");
+    });
+  </script>
+</body>
+</html>
+
+
+
